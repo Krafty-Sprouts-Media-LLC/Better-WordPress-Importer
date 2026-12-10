@@ -2,6 +2,11 @@
 
 All notable changes to this fork of the WordPress Importer v2 plugin are documented here.
 
+## [2.1.14] - 2026-12-10
+
+### Fixed
+- The upload sent only its first part in the size it meant to. `wp_localize_script()` hands numbers to the page as text, so the part size arrived as `"2097152"`, and adding it to the offset made text: from the second part on, the page sent the whole rest of the file in one request (13.6 MB of a 15 MB export). A server that refused that answered "No chunk data was received.", and the retries that followed failed the same way, ending in "Upload failed". The page now reads the part size, and the upload limit, as numbers, so every part is 2 MB.
+
 ## [2.1.13] - 2026-10-19
 
 ### Fixed

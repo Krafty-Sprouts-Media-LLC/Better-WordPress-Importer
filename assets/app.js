@@ -64,7 +64,9 @@
 			window.alert( cfg.strings.notXml );
 			return;
 		}
-		if ( cfg.maxUploadSize && file.size > cfg.maxUploadSize ) {
+		// wp_localize_script() hands every number over as text: read it as one.
+		var maxUploadSize = parseInt( cfg.maxUploadSize, 10 ) || 0;
+		if ( maxUploadSize && file.size > maxUploadSize ) {
 			window.alert( cfg.strings.fileTooLarge );
 			return;
 		}
@@ -87,7 +89,10 @@
 		// and halve after each timeout-type failure; `offset` (bytes already
 		// stored) rather than index * size tracks progress so sizes can change.
 		var minChunkSize = 256 * 1024;
-		var chunkSize = cfg.chunkSize || ( 2 * 1024 * 1024 );
+		// cfg.chunkSize arrives as text ("2097152"), as wp_localize_script()
+		// gives every number: added to the offset as text, the second part was
+		// the whole rest of the file, which the server refused.
+		var chunkSize = parseInt( cfg.chunkSize, 10 ) || ( 2 * 1024 * 1024 );
 		var offset = 0;
 		var index = 0;
 		var attempt = 0;
